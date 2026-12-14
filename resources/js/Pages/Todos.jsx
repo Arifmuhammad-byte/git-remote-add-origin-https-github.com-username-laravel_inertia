@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import MainLayout from '../Layouts/MainLayout';
+import MainLayout from '../Layouts/AdminLayout';
 
 export default function Todos({ todos }) {
 

@@ -20,4 +20,9 @@ class Pengguna extends Authenticatable
     ];
 
     public $timestamps = false;
+
+     public function pembelians()
+    {
+        return $this->hasMany(Pembelian::class, 'id_pengguna');
+    }
 }

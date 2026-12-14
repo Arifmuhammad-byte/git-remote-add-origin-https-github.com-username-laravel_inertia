@@ -13,6 +13,20 @@ return new class extends Migration
     {
         Schema::create('penjualans', function (Blueprint $table) {
             $table->id();
+
+             $table->foreignId('id_pengguna')
+            ->constrained('pengguna')
+            ->cascadeOnDelete();
+
+             $table->string('no_faktur')->nullable()->unique();
+
+             $table->decimal('total_penjualan', 15, 2)->default(0);
+
+             $table->decimal('uang_bayar', 15, 2)->default(0);
+
+             $table->decimal('uang_kembali', 15, 2)->default(0);
+
+
             $table->timestamps();
         });
     }

@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Illuminate\Support\Facades\Storage;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -21,6 +23,8 @@ class HandleInertiaRequests extends Middleware
      *
      * @see https://inertiajs.com/asset-versioning
      */
+
+    
     public function version(Request $request): ?string
     {
         return parent::version($request);
@@ -33,11 +37,32 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
+   
     public function share(Request $request): array
     {
-        return [
-            ...parent::share($request),
-            //
-        ];
+    return array_merge(parent::share($request), [
+        'auth' => [
+            'user' => $request->user(),
+        ],
+
+        'pengaturan' => function () {
+            $pengaturan = Pengaturan::first();
+
+            if (!$pengaturan) {
+                return null;
+            }
+
+            return [
+                'id' => $pengaturan->id,
+                'nama_toko' => $pengaturan->nama_toko,
+                'alamat_toko' => $pengaturan->alamat_toko,
+                'logo_toko' => $pengaturan->logo_toko
+                    ? Storage::url($pengaturan->logo_toko)
+                    : null,
+                'telepon_toko' => $pengaturan->telepon_toko,
+            ];
+        },
+    ]);
     }
+
 }
