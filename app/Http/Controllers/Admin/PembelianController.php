@@ -100,6 +100,7 @@ class PembelianController extends Controller
      */
     public function store(Request $request)
     {
+
         $validator = Validator::make($request->all(), [
             'id_produk' => [
                 'required',
@@ -205,6 +206,7 @@ class PembelianController extends Controller
                 ->insertGetId([
                     'no_faktur' => $noFaktur,
                     'id_supplier' => $idSupplier,
+                    'id_pengguna' => Auth::id(),
                     'total_pembelian' => $subtotal,
                     'created_at' => now(),
                     'updated_at' => now(),

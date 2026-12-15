@@ -9,18 +9,22 @@ use App\Http\Controllers\Admin\PembelianController;
 use Inertia\Inertia;
 
 // AUTH
-Route::get('/', [AuthController::class, 'loginPage']) ->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.process');
-Route::post('/logout', [AuthController::class, 'logout']) ->name('logout');
+Route::get('/', [AuthController::class, 'loginPage'])->name('login');
 
-// DASHBOARD
-Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
 
 // ADMIN
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware('auth:pengguna')
+    ->group(function ()   {
 
 //management produk route
-Route::get('/manajemen-produk', [ManajemenProdukController::class, 'index'])->name('manajemen-produk');
+Route::get('manajemen-produk', [ManajemenProdukController::class, 'index'])->name('manajemen-produk');
 Route::post('/manajemen-produk', [ManajemenProdukController::class, 'store'])->name('produk.store');
 Route::put('/manajemen-produk/{id}', [ManajemenProdukController::class, 'update'])->name('manajemen-produk.update');
 Route::delete('/manajemen-produk/{id}', [ManajemenProdukController::class, 'destroy'])->name('produk.destroy');

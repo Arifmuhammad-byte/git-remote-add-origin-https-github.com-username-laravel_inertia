@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Produk;
 use App\Models\Kategori;
 use App\Models\Supplier;
@@ -14,14 +15,18 @@ use Inertia\Inertia;
 
 class ManajemenProdukController extends Controller
 {
-    private function checkAdmin()
-    {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login');
-        }
-
-        return null;
+   private function checkAdmin()
+{
+    if (!Auth::guard('pengguna')->check()) {
+        return redirect()->route('login');
     }
+
+    if (Auth::guard('pengguna')->user()->role !== 'admin') {
+        abort(403, 'Anda tidak memiliki akses sebagai admin.');
+    }
+
+    return null;
+}
 
     // Menampilkan produk
     public function index(Request $request)

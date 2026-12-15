@@ -474,11 +474,7 @@ const deleteKategori = (id) => {
                                             </td>
 
                                             <td className="px-5 py-4 text-gray-600">
-                                                {suppliers.find(
-                                                    (s) =>
-                                                        String(s.id) ===
-                                                        String(produk.id_supplier)
-                                                )?.nama_supplier || "-"}
+                                                {produk.stok}
                                             </td>
 
                                             <td className="px-5 py-4 text-gray-600">

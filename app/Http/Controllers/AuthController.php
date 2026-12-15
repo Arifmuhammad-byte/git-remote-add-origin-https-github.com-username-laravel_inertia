@@ -10,32 +10,45 @@ use Inertia\Inertia;
 
 class AuthController extends Controller
 {
-    // Halaman Login
+    // Menampilkan halaman login
     public function loginPage()
     {
+        // Jika sudah login, arahkan berdasarkan role
         if (Auth::guard('pengguna')->check()) {
+
             $user = Auth::guard('pengguna')->user();
 
             if ($user->role === 'admin') {
-                return redirect('/admin/manajemen-produk');
+                return redirect()->route('admin.manajemen-produk');
             }
 
-            return redirect('/staff/dashboard');
+            if ($user->role === 'staff') {
+                return redirect()->route('staff.dashboard');
+            }
         }
 
+        // Menampilkan Pages/Home.jsx
         return Inertia::render('Home');
     }
 
-    // Proses Login
+
+    // Proses login
     public function login(Request $request)
     {
+        // Validasi input
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
+        // Cari pengguna berdasarkan email
         $pengguna = Pengguna::where('email', $request->email)->first();
 
+        // Periksa email dan password
         if (
             !$pengguna ||
             !Hash::check($request->password, $pengguna->password)
@@ -45,33 +58,29 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        // Regenerasi session
-        $request->session()->regenerate();
-
         // Login menggunakan guard pengguna
         Auth::guard('pengguna')->login($pengguna);
 
+        // Regenerasi session
+        $request->session()->regenerate();
+
         // Redirect berdasarkan role
         if ($pengguna->role === 'admin') {
-            return redirect('/admin/manajemen-produk');
+            return redirect()->route('admin.manajemen-produk');
         }
 
-        return redirect('/staff/dashboard');
+        if ($pengguna->role === 'staff') {
+            return redirect()->route('staff.dashboard');
+        }
+
+        // Jika role tidak dikenali
+        Auth::guard('pengguna')->logout();
+
+        return back()->withErrors([
+            'email' => 'Role pengguna tidak dikenali.',
+        ]);
     }
 
-    // Dashboard Admin
-    public function dashboard()
-    {
-        if (!Auth::guard('pengguna')->check()) {
-            return redirect('/');
-        }
-
-        if (Auth::guard('pengguna')->user()->role !== 'admin') {
-            abort(403, 'Anda tidak memiliki akses.');
-        }
-
-        return Inertia::render('Admin/Manajemen_Produk');
-    }
 
     // Logout
     public function logout(Request $request)
@@ -81,6 +90,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login');
     }
 }

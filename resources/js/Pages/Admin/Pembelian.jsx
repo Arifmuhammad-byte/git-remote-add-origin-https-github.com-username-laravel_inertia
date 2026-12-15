@@ -101,16 +101,18 @@ export default function Pembelian({
     // Menyimpan pembelian
     
     
+
+
+
 const simpanPembelian = (e) => {
     e.preventDefault();
 
-        alert("Fungsi simpanPembelian terpanggil");
-    console.log("DATA FORM:", form.data);
-
     if (form.processing) return;
 
-    // Pastikan produk sudah dipilih
-    if (!produkDipilih) return;
+    if (!produkDipilih) {
+        alert("Silakan pilih produk terlebih dahulu");
+        return;
+    }
 
     form.clearErrors();
 
@@ -123,10 +125,12 @@ const simpanPembelian = (e) => {
         jumlah: Number(data.jumlah),
     }));
 
-    form.post(route("admin.pembelian.store"), {
+    form.post("/admin/pembelian", {
         preserveScroll: true,
 
         onSuccess: () => {
+            alert("Pembelian berhasil disimpan!");
+
             setModalPembelian(false);
             setProdukDipilih(null);
             form.reset();
@@ -135,10 +139,10 @@ const simpanPembelian = (e) => {
 
         onError: (errors) => {
             console.error("Pembelian gagal:", errors);
+            alert("Pembelian gagal. Periksa Console.");
         },
 
         onFinish: () => {
-            // Kembalikan transformasi form
             form.transform((data) => data);
         },
     });

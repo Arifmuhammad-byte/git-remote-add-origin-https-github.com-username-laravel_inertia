@@ -8,6 +8,9 @@ class Pengguna extends Authenticatable
 {
     protected $table = 'pengguna';
 
+    public $timestamps = false;
+
+
     protected $fillable = [
         'nama',
         'email',
@@ -19,7 +22,6 @@ class Pengguna extends Authenticatable
         'password',
     ];
 
-    public $timestamps = false;
 
      public function pembelians()
     {
