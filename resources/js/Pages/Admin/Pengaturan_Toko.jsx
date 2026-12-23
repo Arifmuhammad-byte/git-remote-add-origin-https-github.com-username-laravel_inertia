@@ -1,6 +1,6 @@
-
 import React, { useEffect, useState } from 'react';
 import AdminLayout from "@/Layouts/AdminLayout";
+import { Head, usePage } from '@inertiajs/react';
 import { router, useForm } from '@inertiajs/react';
 import {
     Store,
@@ -19,6 +19,7 @@ export default function PengaturanToko({ pengaturans = [] }) {
     const [editing, setEditing] = useState(null);
     const [preview, setPreview] = useState(null);
     const [message, setMessage] = useState('');
+    const { pengaturan } = usePage().props;
 
     const {
         data,
@@ -155,7 +156,7 @@ export default function PengaturanToko({ pengaturans = [] }) {
 
                     <div className="mb-6 flex items-center justify-between">
                         <h2 className="font-semibold text-gray-800">
-                            {editing ? 'Edit Pengaturan' : 'Tambah Pengaturan'}
+                            {editing ? 'Edit Pengaturan' : 'Update Profil Toko'}
                         </h2>
 
                         {editing && (
@@ -297,111 +298,159 @@ export default function PengaturanToko({ pengaturans = [] }) {
                                 ? 'Menyimpan...'
                                 : editing
                                     ? 'Simpan Perubahan'
-                                    : 'Simpan Pengaturan'}
+                                    : 'Update Profil'}
                         </button>
 
                     </form>
                 </div>
 
-                {/* DATA PENGATURAN */}
-                <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
+              {/* DATA PENGATURAN */}
+<div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
 
-                    <div className="mb-6 flex items-center justify-between">
-                        <div>
-                            <h2 className="font-semibold text-gray-800">
-                                Informasi Toko
-                            </h2>
-                            <p className="mt-1 text-sm text-gray-500">
-                                Daftar pengaturan toko yang tersimpan.
-                            </p>
-                        </div>
+    <div className="mb-6">
+        <h2 className="font-semibold text-gray-800">
+            Profil Toko
+        </h2>
+        <p className="mt-1 text-sm text-gray-500">
+            Informasi profil toko yang tersimpan.
+        </p>
+    </div>
 
-                        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">
-                            {pengaturans.length} Data
-                        </span>
+   
+{pengaturans ? (
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+
+        {/* HEADER */}
+        <div className="relative bg-gradient-to-r from-white-600 to-indigo-600 px-6 py-8">
+            <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
+            <div className="absolute -bottom-16 right-32 h-40 w-40 rounded-full bg-white/10" />
+
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+
+                {/* LOGO */}
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white/30 bg-white shadow-lg">
+                    {pengaturans.logo_toko ? (
+                        <img
+                            src={pengaturans.logo_toko.startsWith('http')
+                                ? pengaturans.logo_toko
+                                : `/storage/${pengaturans.logo_toko}`}
+                            alt={pengaturans.nama_toko || "Logo Toko"}
+                            className="h-full w-full object-contain"
+                        />
+                    ) : (
+                        <Store className="h-11 w-11 text-blue-500" />
+                    )}
+                </div>
+
+                {/* NAMA TOKO */}
+                <div className="min-w-0">
+                    <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white">
+                        Profil Toko
+                    </span>
+
+                    <h3 className="mt-3 text-2xl font-bold text-white">
+                        {pengaturans.nama_toko || "Nama Toko"}
+                    </h3>
+
+                    <p className="mt-1 text-sm text-blue-100">
+                        Informasi identitas dan kontak toko
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {/* INFORMASI TOKO */}
+        <div className="p-6">
+
+            <div className="mb-5 flex items-center justify-between">
+                <div>
+                    <h4 className="text-base font-bold text-gray-800">
+                        Informasi Toko
+                    </h4>
+                    <p className="mt-1 text-xs text-gray-400">
+                        Detail informasi profil toko
+                    </p>
+                </div>
+
+                <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-600">
+                    Aktif
+                </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+                {/* NAMA TOKO */}
+                <div className="flex items-start gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 transition hover:border-blue-200">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                        <Store className="h-5 w-5" />
                     </div>
 
-                    {pengaturans.length > 0 ? (
-                        <div className="space-y-4">
-
-                            {pengaturans.map((item) => (
-                                <div
-                                    key={item.id}
-                                    className="rounded-xl border border-gray-200 p-5 transition hover:border-blue-300"
-                                >
-                                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-
-                                        {/* LOGO TOKO */}
-                                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gray-50">
-                                            {item.logo_toko ? (
-                                                <img
-                                                    src={`/storage/${item.logo_toko}`}
-                                                    alt={item.nama_toko}
-                                                    className="h-full w-full rounded-xl object-contain"
-                                                />
-                                            ) : (
-                                                <Store className="h-9 w-9 text-gray-400" />
-                                            )}
-                                        </div>
-
-                                        {/* INFORMASI */}
-                                        <div className="min-w-0 flex-1">
-                                            <h3 className="text-lg font-bold text-gray-800">
-                                                {item.nama_toko}
-                                            </h3>
-
-                                            <div className="mt-3 space-y-2 text-sm text-gray-600">
-                                                <p className="flex items-start gap-2">
-                                                    <MapPin size={17} className="shrink-0 text-gray-400" />
-                                                    {item.alamat_toko}
-                                                </p>
-
-                                                <p className="flex items-center gap-2">
-                                                    <Phone size={16} className="text-gray-400" />
-                                                    {item.telepon_toko}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {/* ACTION */}
-                                        <div className="flex shrink-0 gap-2">
-                                            <button
-                                                onClick={() => handleEdit(item)}
-                                                className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-600 hover:bg-amber-100"
-                                            >
-                                                <Pencil size={16} />
-                                                Edit
-                                            </button>
-
-                                            <button
-                                                onClick={() => handleDelete(item.id)}
-                                                className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
-                                            >
-                                                <Trash2 size={16} />
-                                                Hapus
-                                            </button>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            ))}
-
-                        </div>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 py-16 text-center">
-                            <Store className="mb-4 h-14 w-14 text-gray-300" />
-
-                            <h3 className="font-semibold text-gray-700">
-                                Belum Ada Pengaturan Toko
-                            </h3>
-
-                            <p className="mt-2 text-sm text-gray-400">
-                                Silakan tambahkan informasi toko melalui form.
-                            </p>
-                        </div>
-                    )}
-
+                    <div className="min-w-0">
+                        <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                            Nama Toko
+                        </p>
+                        <p className="mt-1 break-words text-sm font-semibold text-gray-800">
+                            {pengaturans.nama_toko || "-"}
+                        </p>
+                    </div>
                 </div>
+
+                {/* TELEPON */}
+                <div className="flex items-start gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 transition hover:border-green-200">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                        <Phone className="h-5 w-5" />
+                    </div>
+
+                    <div className="min-w-0">
+                        <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                            Nomor Telepon
+                        </p>
+                        <p className="mt-1 break-words text-sm font-semibold text-gray-800">
+                            {pengaturans.telepon_toko || "-"}
+                        </p>
+                    </div>
+                </div>
+
+                {/* ALAMAT */}
+                <div className="flex items-start gap-4 rounded-xl border border-gray-100 bg-gray-50/70 p-4 transition hover:border-orange-200 md:col-span-2">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                        <MapPin className="h-5 w-5" />
+                    </div>
+
+                    <div className="min-w-0">
+                        <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                            Alamat Toko
+                        </p>
+                        <p className="mt-1 break-words text-sm font-semibold leading-relaxed text-gray-800">
+                            {pengaturans.alamat_toko || "-"}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+) : (
+    /* EMPTY STATE */
+    <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-white px-6 py-16 text-center">
+
+        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50">
+            <Store className="h-10 w-10 text-blue-500" />
+        </div>
+
+        <h3 className="text-lg font-bold text-gray-800">
+            Profil Toko Belum Tersedia
+        </h3>
+
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-gray-400">
+            Belum ada informasi toko yang tersimpan.
+            Silakan tambahkan informasi toko untuk menampilkan identitas bisnis.
+        </p>
+    </div>
+
+ )}
+
+</div>
             </div>
         </div>
         </AdminLayout>

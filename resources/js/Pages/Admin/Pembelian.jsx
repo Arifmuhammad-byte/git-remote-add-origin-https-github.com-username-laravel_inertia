@@ -1,27 +1,29 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Head, router, useForm } from "@inertiajs/react";
+import toast from "react-hot-toast";
 import AdminLayout from "@/Layouts/AdminLayout";
 import {
-    Search,
-    Package,
-    ShoppingCart,
-    X,
-    ChevronLeft,
-    ChevronRight,
-    Truck,
-} from "lucide-react";
+        Search,
+        Package,
+        ShoppingCart,
+        X,
+        ChevronLeft,
+        ChevronRight,
+        Truck,
+    } from "lucide-react";
 
-export default function Pembelian({
-    produks,
-    kategoris = [],
-    filters = {},
-     admin = null,
-}) {
-    const [search, setSearch] = useState(filters.search || "");
-    const [kategoriAktif, setKategoriAktif] = useState(
-        filters.id_kategori || ""
-    );
+    export default function Pembelian({
+        produks,
+        kategoris = [],
+        filters = {},
+        admin = null,
+    }) {
+     // filter kategori
+    const [kategoriAktif, setKategoriAktif] = useState("");
+    //pencarian
+    const [search, setSearch] = useState("");
+
     const [modalPembelian, setModalPembelian] = useState(false);
     const [produkDipilih, setProdukDipilih] = useState(null);
 
@@ -34,7 +36,24 @@ export default function Pembelian({
         jumlah: 1,
     });
 
-    const daftarProduk = produks?.data ?? [];
+    //fungsi filter kategori
+    const filterKategori = (id) => {
+    setKategoriAktif(id);
+    };
+ 
+     // fungsi search
+    const daftarProduk = (produks?.data ?? []).filter((produk) => {const cocokPencarian =
+        (produk.nama_produk ?? "").toLowerCase().includes(search.toLowerCase()) ||
+        (produk.kode_produk ?? "").toLowerCase().includes(search.toLowerCase());
+
+        //fungsi filter kategori
+    const cocokKategori =
+        kategoriAktif === "" ||
+        String(produk.id_kategori) === String(kategoriAktif);
+
+    return cocokPencarian && cocokKategori;
+    });
+    
     const links = produks?.links ?? [];
 
     const rupiah = (angka) =>
@@ -98,55 +117,55 @@ export default function Pembelian({
         form.clearErrors();
     };
 
+   
     // Menyimpan pembelian
-    
-    
+    const simpanPembelian = (e) => {
+        e.preventDefault();
 
+        if (form.processing) return;
 
+        if (!produkDipilih) {
+            toast.error("Silakan pilih produk terlebih dahulu");
+            return;
+        }
 
-const simpanPembelian = (e) => {
-    e.preventDefault();
+        form.clearErrors();
 
-    if (form.processing) return;
+        form.transform((data) => ({
+            id_produk: data.id_produk,
+            nama_supplier: data.nama_supplier.trim(),
+            alamat: data.alamat.trim(),
+            telepon: data.telepon.trim(),
+            harga: Number(data.harga),
+            jumlah: Number(data.jumlah),
+        }));
 
-    if (!produkDipilih) {
-        alert("Silakan pilih produk terlebih dahulu");
-        return;
-    }
+        form.post("/admin/pembelian", {
+            preserveScroll: true,
 
-    form.clearErrors();
+            onSuccess: () => {
+                toast.success("Pembelian berhasil!");
 
-    form.transform((data) => ({
-        id_produk: data.id_produk,
-        nama_supplier: data.nama_supplier.trim(),
-        alamat: data.alamat.trim(),
-        telepon: data.telepon.trim(),
-        harga: Number(data.harga),
-        jumlah: Number(data.jumlah),
-    }));
+                // Tutup modal pembelian
+                setModalPembelian(false);
+                setProdukDipilih(null);
 
-    form.post("/admin/pembelian", {
-        preserveScroll: true,
+                // Reset form
+                form.reset();
+                form.clearErrors();
+            },
 
-        onSuccess: () => {
-            alert("Pembelian berhasil disimpan!");
+            onError: (errors) => {
+                console.error("Pembelian gagal:", errors);
+                toast.error("Pembelian gagal. Periksa kembali data.");
+            },
 
-            setModalPembelian(false);
-            setProdukDipilih(null);
-            form.reset();
-            form.clearErrors();
-        },
+            onFinish: () => {
+                form.transform((data) => data);
+            },
+        });
+    };
 
-        onError: (errors) => {
-            console.error("Pembelian gagal:", errors);
-            alert("Pembelian gagal. Periksa Console.");
-        },
-
-        onFinish: () => {
-            form.transform((data) => data);
-        },
-    });
-};
 
 
     const subtotal =
@@ -160,212 +179,221 @@ const simpanPembelian = (e) => {
             <div className="min-h-screen bg-slate-50 px-4 py-6 md:px-7">
 
                 {/* HEADER */}
-                <div className="mb-7">
-                    <h1 className="text-2xl font-bold text-slate-800">
-                        Pembelian Barang
-                    </h1>
+                <div className="mb-7 ">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+        <h1 className="text-2xl font-bold text-slate-800">
+            Pembelian Barang
+        </h1>
 
-                    <p className="mt-1 text-sm text-slate-500">
-                        Kelola pembelian barang dan penambahan stok produk.
-                    </p>
+        <p className="mt-1 text-sm text-slate-500">
+            Kelola pembelian barang dan penambahan stok produk.
+        </p>
+    </div>
 
-                    {/* PENCARIAN DAN FILTER */}
+             </div>
+                    {/*  FILTER */}
                     <div className="mt-6 flex flex-col gap-3 lg:flex-row">
 
-                        <div className="relative flex-1">
-                            <Search
-                                size={19}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                            />
+                         {/* SEMUA KATEGORI */}
+                    <button
+                        onClick={() => filterKategori('')}
+                        className={`px-5 py-2 rounded-full whitespace-nowrap
+                        ${
+                            !kategoriAktif
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                    >
+                        Semua
+                    </button>
 
-                            <input
-                                type="search"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari nama produk, kode, barcode..."
-                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                            />
-                        </div>
+                    {/* DATA KATEGORI */}
+                    {kategoris.map((kategori) => (
 
-                        <div className="lg:w-64">
-                            <select
-                                value={kategoriAktif}
-                                onChange={(e) =>
-                                    setKategoriAktif(e.target.value)
-                                }
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500"
-                            >
-                                <option value="">Semua Kategori</option>
+                        <button
+                            key={kategori.id}
+                            onClick={() =>
+                                filterKategori(kategori.id)
+                            }
+                            className={`px-5 py-2 rounded-full whitespace-nowrap
+                            ${
+                                String(kategoriAktif) === String(kategori.id)
+                                ? 'bg-blue-500 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            }`}
+                        >
+                            {kategori.nama_kategori}
+                        </button>
 
-                                {kategoris.map((kategori) => (
-                                    <option
-                                        key={kategori.id}
-                                        value={kategori.id}
-                                    >
-                                        {kategori.nama_kategori}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                    ))}
+
+                
                     </div>
                 </div>
 
-                {/* KATALOG PRODUK */}
-                <section>
-                    <div className="mb-5 flex items-center justify-between">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-800">
-                                Katalog Produk
-                            </h2>
+              
+          {/* KATALOG PRODUK */}
+       <section className="w-full bg-white rounded-2xl border border-gray-200 shadow-sm p-5 md:p-6">
 
-                            <p className="mt-1 text-sm text-slate-500">
-                                Pilih produk untuk melakukan pembelian.
-                            </p>
-                        </div>
+       {/* Pencarian di kanan */}
+         <div className="flex justify-end mb-5">
+    <div className="relative w-full sm:w-72">
+        <Search
+            size={18}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+        />
+        <input
+            type="text"
+            placeholder="Cari produk..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+        </div>
+      </div>
+       
+       {daftarProduk.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
 
-                        <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600">
-                            {produks?.total ?? daftarProduk.length} Produk
-                        </span>
+            {daftarProduk.map((produk) => (
+                <article
+                    key={produk.id}
+                    className="overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-md"
+                >
+
+                
+                    {/* FOTO PRODUK */}
+                    <div className="h-28 w-full overflow-hidden bg-slate-100 sm:h-32">
+                        {produk.foto ? (
+                            <img
+                                src={`/storage/${produk.foto}`}
+                                alt={produk.nama_produk}
+                                className="h-full w-full object-cover"
+                            />
+                        ) : (
+                            <div className="flex h-full items-center justify-center">
+                                <Package
+                                    size={36}
+                                    className="text-slate-300"
+                                />
+                            </div>
+                        )}
                     </div>
 
-                    {daftarProduk.length > 0 ? (
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="p-3">
 
-                            {daftarProduk.map((produk) => (
-                                <article
-                                    key={produk.id}
-                                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"
-                                >
-                                    {/* FOTO PRODUK */}
-                                    <div className="flex h-36 items-center justify-center bg-slate-100">
-                                        {produk.foto ? (
-                                            <img
-                                                src={`/storage/${produk.foto}`}
-                                                alt={produk.nama_produk}
-                                                className="h-full w-full object-contain"
-                                            />
-                                        ) : (
-                                            <Package
-                                                size={48}
-                                                className="text-slate-300"
-                                            />
-                                        )}
-                                    </div>
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+                            <span className="max-w-full truncate rounded-md bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-600">
+                                {produk.kategori?.nama_kategori || "Tanpa kategori"}
+                            </span>
 
-                                    <div className="p-4">
-
-                                        <div className="mb-2 flex items-center justify-between gap-2">
-                                            <span className="truncate rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-600">
-                                                {produk.kategori?.nama_kategori || "Tanpa kategori"}
-                                            </span>
-
-                                            <span
-                                                className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold ${
-                                                    Number(produk.stok_tersedia ?? produk.stok ?? 0) > 0
-                                                        ? "bg-green-50 text-green-600"
-                                                        : "bg-red-50 text-red-600"
-                                                }`}
-                                            >
-                                                {produk.stok_tersedia ?? produk.stok ?? 0} Stok
-                                            </span>
-                                        </div>
-
-                                        <h3 className="min-h-10 font-bold text-slate-800">
-                                            {produk.nama_produk}
-                                        </h3>
-
-                                        <p className="mt-1 text-xs text-slate-400">
-                                            Kode: {produk.kode_produk || "-"}
-                                        </p>
-
-
-                                        <div className="mt-4 border-t border-slate-100 pt-3">
-                                            <p className="text-xs text-slate-400">
-                                                Harga beli terakhir
-                                            </p>
-
-                                            <p className="mt-1 text-lg font-bold text-slate-800">
-                                                {rupiah(produk.harga_beli)}
-                                            </p>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => bukaPembelian(produk)}
-                                            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-                                        >
-                                            <ShoppingCart size={17} />
-                                            Pembelian
-                                        </button>
-                                    </div>
-                                </article>
-                            ))}
+                            <span
+                                className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold ${
+                                    Number(produk.stok_tersedia ?? produk.stok ?? 0) > 0
+                                        ? "bg-green-50 text-green-600"
+                                        : "bg-red-50 text-red-600"
+                                }`}
+                            >
+                                {produk.stok_tersedia ?? produk.stok ?? 0} Stok
+                            </span>
                         </div>
-                    ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
-                            <Package
-                                size={48}
-                                className="mx-auto mb-3 text-slate-300"
-                            />
 
-                            <h3 className="font-semibold text-slate-700">
-                                Produk tidak ditemukan
-                            </h3>
+                        <h3 className="min-h-9 text-sm font-bold leading-5 text-slate-800 line-clamp-2">
+                            {produk.nama_produk}
+                        </h3>
 
-                            <p className="mt-1 text-sm text-slate-400">
-                                Silakan coba pencarian lainnya.
+                        <p className="mt-1 truncate text-[10px] text-slate-400">
+                            Kode: {produk.kode_produk || "-"}
+                        </p>
+
+                        <div className="mt-3 border-t border-slate-100 pt-2">
+                            <p className="text-[10px] text-slate-400">
+                                Harga beli terakhir
+                            </p>
+
+                            <p className="mt-1 text-sm font-bold text-slate-800">
+                                {rupiah(produk.harga_beli)}
                             </p>
                         </div>
-                    )}
 
-                    {/* PAGINATION */}
-                    {links.length > 0 && (
-                        <div className="mt-7 flex flex-wrap justify-center gap-2">
-                            {links.map((link, index) => {
-                                const label = link.label
-                                    .replace(/<[^>]*>/g, "")
-                                    .replace(/&laquo;/g, "«")
-                                    .replace(/&raquo;/g, "»");
+                        <button
+                            type="button"
+                            onClick={() => bukaPembelian(produk)}
+                            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                        >
+                            <ShoppingCart size={14} />
+                            Pembelian
+                        </button>
+                    </div>
+                </article>
+            ))}
+        </div>
+    ) : (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center">
+            <Package
+                size={40}
+                className="mx-auto mb-3 text-slate-300"
+            />
 
-                                const previous =
-                                    label.includes("Previous") || label.trim() === "«";
+            <h3 className="font-semibold text-slate-700">
+                Produk tidak ditemukan
+            </h3>
 
-                                const next =
-                                    label.includes("Next") || label.trim() === "»";
+            <p className="mt-1 text-sm text-slate-400">
+                Silakan coba pencarian lainnya.
+            </p>
+        </div>
+    )}
 
-                                return (
-                                    <button
-                                        key={index}
-                                        type="button"
-                                        disabled={!link.url}
-                                        onClick={() =>
-                                            link.url &&
-                                            router.visit(link.url, {
-                                                preserveScroll: true,
-                                                preserveState: true,
-                                            })
-                                        }
-                                        className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm ${
-                                            link.active
-                                                ? "bg-blue-600 text-white"
-                                                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
-                                        } disabled:opacity-40`}
-                                    >
-                                        {previous && <ChevronLeft size={16} />}
-                                        {!previous && !next && label}
-                                        {next && <ChevronRight size={16} />}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
-                </section>
-            </div>
+    {/* PAGINATION */}
+    {links.length > 0 && (
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {links.map((link, index) => {
+                const label = link.label
+                    .replace(/<[^>]*>/g, "")
+                    .replace(/&laquo;/g, "«")
+                    .replace(/&raquo;/g, "»");
 
-            {/* MODAL PEMBELIAN */}
+                const previous =
+                    label.includes("Previous") || label.trim() === "«";
+
+                const next =
+                    label.includes("Next") || label.trim() === "»";
+
+                return (
+                    <button
+                        key={index}
+                        type="button"
+                        disabled={!link.url}
+                        onClick={() =>
+                            link.url &&
+                            router.visit(link.url, {
+                                preserveScroll: true,
+                                preserveState: true,
+                            })
+                        }
+                        className={`flex items-center gap-1 rounded-lg px-3 py-2 text-xs ${
+                            link.active
+                                ? "bg-blue-600 text-white"
+                                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                        } disabled:opacity-40`}
+                    >
+                        {previous && <ChevronLeft size={14} />}
+                        {!previous && !next && label}
+                        {next && <ChevronRight size={14} />}
+                    </button>
+                );
+            })}
+        </div>
+            )}
+        </section>
+        </div>
+
+          
            
-{/* MODAL PEMBELIAN */}
-{modalPembelian && produkDipilih && (
+        {/* MODAL PEMBELIAN */}
+    {modalPembelian && produkDipilih && (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm">
 
         <div className="my-auto max-h-[95vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
@@ -395,31 +423,6 @@ const simpanPembelian = (e) => {
                 onSubmit={simpanPembelian}
                 className="space-y-5 p-6"
             >
-
-
-{/* INFORMASI PEMBELI */}
-<div className="rounded-xl border border-green-200 bg-green-50 p-4">
-    <div className="flex items-center gap-3">
-        <div className="rounded-full bg-green-100 p-3 text-green-700">
-            <ShoppingCart size={22} />
-        </div>
-
-        <div>
-            <p className="text-xs font-medium text-green-600">
-                Pembelian dilakukan oleh
-            </p>
-
-            <h3 className="font-bold text-slate-800">
-                {admin?.nama || "Admin"}
-            </h3>
-
-            <p className="text-xs text-slate-500">
-                {admin?.email || "Administrator"}
-            </p>
-        </div>
-    </div>
-</div>
-
 
                 {/* PRODUK */}
                 <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
@@ -522,31 +525,29 @@ const simpanPembelian = (e) => {
                         </div>
 
                         <div>
-                            <label htmlFor="harga" className="mb-1 block text-sm font-medium text-slate-700">
-                                Harga Beli
-                            </label>
-                            <input
-                                id="harga"
-                                type="number"
-                                min="1"
-                                step="0.01"
-                                value={form.data.harga}
-                                onChange={(e) => form.setData("harga", e.target.value)}
-                                placeholder="Masukkan harga beli"
-                                className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                required
-                            />
-                            {form.errors.harga && (
-                                <p className="mt-1 text-xs text-red-600">
-                                    {form.errors.harga}
-                                </p>
-                            )}
-                        </div>
+                <label htmlFor="harga" className="mb-1 block text-sm font-medium text-slate-700">
+                  Harga Beli
+               </label>
 
-                        <div>
-                            <label htmlFor="jumlah" className="mb-1 block text-sm font-medium text-slate-700">
-                                Jumlah
-                            </label>
+                <input
+                  id="harga"
+                   type="number"
+                   value={form.data.harga}
+                     readOnly
+                     className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 p-3 text-sm text-slate-500 outline-none"
+                      />
+
+                     {form.errors.harga && (
+                  <p className="mt-1 text-xs text-red-600">
+            {form.errors.harga}
+        </p>
+            )}
+            </div>
+
+                <div>
+                    <label htmlFor="jumlah" className="mb-1 block text-sm font-medium text-slate-700">
+                        Jumlah
+                    </label>
                             <input
                                 id="jumlah"
                                 type="number"
@@ -599,10 +600,13 @@ const simpanPembelian = (e) => {
                     >
                         Batal
                     </button>
-
-                   <button type="submit" disabled={form.processing}>
-    {form.processing ? "Menyimpan..." : "Simpan Pembelian"}
-</button>
+                    <button
+                  type="submit"
+                   disabled={form.processing} 
+                  className="rounded-xl border border-blue-500 bg-blue-500 px-6 py-3 text-sm font-semibold text-white transition hover:border-blue-600 hover:bg-blue-600 disabled:opacity-50"
+                 >
+                {form.processing ? "Menyimpan..." : "Konfirmasi Pembelian"}
+                   </button>
                 </div>
 
             </form>

@@ -11,12 +11,15 @@ use Inertia\Inertia;
 class PengaturanTokoController extends Controller
 {
     // Menampilkan data pengaturan toko
-    public function index()
-    {
-        return Inertia::render('Admin/Pengaturan_Toko', [
-            'pengaturans' => Pengaturan::latest()->get(),
-        ]);
-    }
+    
+// Menampilkan data pengaturan toko
+public function index()
+{
+    return Inertia::render('Admin/Pengaturan_Toko', [
+        'pengaturans' => Pengaturan::latest()->first(),
+    ]);
+}
+
 
     // Menambahkan pengaturan toko
     public function store(Request $request)

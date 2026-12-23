@@ -17,8 +17,9 @@ class PembelianController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->input('search');
-        $idKategori = $request->input('id_kategori');
+        
+         $search = $request->input('search');
+         $idKategori = $request->id_kategori;
 
         $produks = DB::table('produks')
             ->leftJoin(

@@ -23,13 +23,8 @@ const menuGroups = [
                 icon: "package",
             },
             {
-                label: "Kategori",
-                href: "/admin/kategori",
-                icon: "grid",
-            },
-            {
-                label: "Supplier",
-                href: "/admin/supplier",
+                label: "Manajemen Kasir",
+                href: "/admin/manajemen-kasir",
                 icon: "users",
             },
         ],
@@ -43,8 +38,13 @@ const menuGroups = [
                 icon: "shopping-cart",
             },
             {
-                label: "Penjualan",
-                href: "/admin/penjualan",
+                label: "Riwayat Pembelian",
+                href: "/admin/riwayat-pembelian",
+                icon: "receipt",
+            },
+            {
+                label: "Riwayat Penjualan",
+                href: "/admin/riwayat-penjualan",
                 icon: "receipt",
             },
         ],
@@ -69,6 +69,16 @@ function Icon({ name, size = 20, className = "" }) {
                 <rect x="13" y="3" width="8" height="5" rx="2" />
                 <rect x="13" y="10" width="8" height="11" rx="2" />
                 <rect x="3" y="13" width="8" height="8" rx="2" />
+            </>
+        ),
+        settings: (
+             <>
+        <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+        <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7
+                 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7
+                 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7
+                 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7
+                 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" />
             </>
         ),
         package: (
@@ -159,7 +169,7 @@ export default function AdminLayout({ children }) {
     const nama_toko = pengaturan.nama_toko || "Nama Toko";
     const logo_toko = pengaturan.logo_toko || null;
 
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(true);
     const [currentTime, setCurrentTime] = useState("");
 
     const user = props.auth?.user;
@@ -182,10 +192,6 @@ export default function AdminLayout({ children }) {
         return () => clearInterval(timer);
     }, []);
 
-    useEffect(() => {
-        setSidebarOpen(false);
-    }, [url]);
-
     const isActive = (href) => {
         return url === href || url.startsWith(href + "/");
     };
@@ -202,12 +208,12 @@ export default function AdminLayout({ children }) {
 
             {/* SIDEBAR */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:translate-x-0 ${
-                    sidebarOpen
-                        ? "translate-x-0"
-                        : "-translate-x-full"
-                }`}
-            >
+             className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200 bg-white transition-all duration-300 ${
+             sidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full"
+             }`}
+               >
                 {/* Logo */}
                 <div className="flex h-[88px] items-center justify-between border-b border-slate-100 px-6">
                     <div className="flex items-center gap-3">
@@ -242,54 +248,52 @@ export default function AdminLayout({ children }) {
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
-                    {menuGroups.map((group) => (
-                        <div key={group.title}>
-                            <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.15em] text-slate-400">
-                                {group.title}
-                            </p>
+               <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
+             {menuGroups.map((group) => (
+        <div key={group.title}>
+            <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.15em] text-slate-400">
+                {group.title}
+            </p>
 
-                            <div className="space-y-1">
-                                {group.items.map((item) => {
-                                    const active = isActive(item.href);
+            <div className="space-y-1">
+                {group.items.map((item) => {
+                    const active = isActive(item.href);
 
-                                    return (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
-                                                active
-                                                    ? "bg-indigo-50 text-indigo-700"
-                                                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                                            }`}
-                                        >
-                                            <span
-                                                className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-                                                    active
-                                                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                                                        : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
-                                                }`}
-                                            >
-                                                <Icon
-                                                    name={item.icon}
-                                                    size={18}
-                                                />
-                                            </span>
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            preserveScroll
+                            className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
+                                active
+                                    ? "bg-indigo-50 text-indigo-700"
+                                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                            }`}
+                        >
+                            <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                                    active
+                                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                                        : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
+                                }`}
+                            >
+                                <Icon name={item.icon} size={18} />
+                            </span>
 
-                                            <span className="flex-1">
-                                                {item.label}
-                                            </span>
+                            <span className="flex-1">
+                                {item.label}
+                            </span>
 
-                                            {active && (
-                                                <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
-                                            )}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ))}
-                </nav>
+                            {active && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
+                            )}
+                        </Link>
+                    );
+                })}
+            </div>
+        </div>
+    ))}
+</nav>
 
                 {/* Sidebar Footer */}
                 <div className="border-t border-slate-100 p-4">
@@ -305,16 +309,20 @@ export default function AdminLayout({ children }) {
             </aside>
 
             {/* MAIN CONTENT */}
-            <div className="min-h-screen lg:pl-[270px]">
+            <div className={`min-h-screen transition-all duration-300 ${
+              sidebarOpen ? "lg:pl-[270px]" : "lg:pl-0"
+                }`}
+                 >
                 {/* TOPBAR */}
                 <header className="sticky top-0 z-30 flex h-[88px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-7 lg:px-9">
                     <div className="flex items-center gap-4">
-                        <button
-                            onClick={() => setSidebarOpen(true)}
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                       <button
+                        type="button"
+                        onClick={() => setSidebarOpen(!sidebarOpen)}
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
                         >
-                            <Icon name="menu" size={21} />
-                        </button>
+                       <Icon name="menu" size={21} />
+                     </button>
 
                         <div className="hidden sm:block">
                             <p className="text-sm font-semibold text-slate-800">
@@ -339,14 +347,15 @@ export default function AdminLayout({ children }) {
 
                         <div className="hidden h-9 w-px bg-slate-200 sm:block" />
 
-                        {/* Notification */}
-                        <button
-                            type="button"
-                            className="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100"
-                            aria-label="Notifikasi"
-                        >
-                            <Icon name="Settings" size={20} />
-                        </button>
+                       {/* Pengaturan Toko */}
+                   <Link
+                  href= "/admin/pengaturan-toko"
+                 className="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+                 aria-label="Pengaturan Toko"
+                 title="Pengaturan Toko"
+                  >
+                  <Icon name="settings" size={20} />
+                   </Link>
 
                         {/* Profile */}
                         <div className="flex items-center gap-3">
@@ -374,22 +383,41 @@ export default function AdminLayout({ children }) {
                         {children}
                     </div>
                 </main>
+               
+                {/* notifikasi */}
                 <Toaster
-                  position="bottom-right"
+                    position="top-center"
                     reverseOrder={false}
-                     toastOptions={{
-                      duration: 3000,
-                              style: {
-                               background: "#11e935",
-                               color: "#fff",
-                               borderRadius: "12px",
-                               padding: "14px 16px",
-                               fontSize: "14px",
-                               boxShadow: "0 4px 15px rgba(0,0,0,0.08)",
-                               },
-                               }}
-                                 />
-                          </div>
-                      </div>
-                    );
+                    toastOptions={{
+                        duration: 3000,
+                        style: {
+                            background: "#ffffff",
+                            color: "#1f2937",
+                            border: "1px solid #bbf7d0",
+                            borderRadius: "14px",
+                            padding: "14px 20px",
+                            fontSize: "14px",
+                            fontWeight: "500",
+                            boxShadow: "0 8px 30px rgba(0, 0, 0, 0.10)",
+                            minWidth: "280px",
+                            maxWidth: "420px",
+                        },
+                        success: {
+                            iconTheme: {
+                                primary: "#16a34a",
+                                secondary: "#ffffff",
+                            },
+                        },
+                        error: {
+                            iconTheme: {
+                                primary: "#dc2626",
+                                secondary: "#ffffff",
+                            },
+                        },
+                    }}
+                />
+
+            </div>
+        </div>
+    );
 }

@@ -33,8 +33,8 @@ export default function ManajemenProduk({
 //useState adalah React Hook untuk menyimpan dan mengubah data atau kondisi komponen, seperti modal,
 //  edit, pencarian, dan hapus produk. Ketika nilainya berubah, tampilan React diperbarui otomatis.
 {
-    // filter kategori
-    const kategoriAktif = filters.id_kategori || '';
+    // STATE KATEGORI
+    const [kategoriTerpilih, setKategoriTerpilih] = useState("");
     
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState(null);
@@ -99,6 +99,25 @@ export default function ManajemenProduk({
         );
     };
 
+    // FUNGSI PILIH KATEGORI
+    const pilihKategori = (id) => {
+    setKategoriTerpilih(id);
+    };
+
+    const daftarProduk = (produks?.data ?? []).filter((produk) => {
+
+    // SEARCH PRODUK
+    const cocokPencarian =
+        (produk.nama_produk ?? "").toLowerCase().includes(search.toLowerCase()) ||
+        (produk.kode_produk ?? "").toLowerCase().includes(search.toLowerCase());
+
+    // FILTER KATEGORI REACT
+    const cocokKategori =
+        kategoriTerpilih === "" ||
+        String(produk.id_kategori) === String(kategoriTerpilih);
+
+    return cocokPencarian && cocokKategori;
+});
     
 
     const rupiah = (value) =>
@@ -306,7 +325,7 @@ const deleteKategori = (id) => {
     <button
         type="button"
         onClick={() => setShowKategori(true)}
-        className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-teal-300 hover:bg-gray-50 hover:text-teal-700"
+        className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition hover:grey-teal-300 hover:bg-gray-50 hover:text-grey-700"
     >
         <Tag size={18} />
         Kelola Kategori
@@ -316,7 +335,7 @@ const deleteKategori = (id) => {
     <button
         type="button"
         onClick={openCreate}
-        className="flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+        className="flex items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
     >
         <Plus size={18} />
         Tambah Produk
@@ -324,46 +343,41 @@ const deleteKategori = (id) => {
 </div>
       </div>
 
-                  {/* FILTER KATEGORI */}
-            <div className="mb-6">
+                {/* FILTER KATEGORI */}
+<div className="mb-6">
+    <div className="flex gap-3 overflow-x-auto pb-3">
 
-                <div className="flex gap-3 overflow-x-auto pb-3">
+        {/* SEMUA KATEGORI */}
+        <button
+            type="button"
+            onClick={() => pilihKategori("")}
+            className={`rounded-full px-5 py-2 whitespace-nowrap ${
+                !kategoriTerpilih
+                    ? "bg-blue-500 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+        >
+            Semua
+        </button>
 
-                    {/* SEMUA KATEGORI */}
-                    <button
-                        onClick={() => filterKategori('')}
-                        className={`px-5 py-2 rounded-full whitespace-nowrap
-                        ${
-                            !kategoriAktif
-                            ? 'bg-blue-500 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
-                    >
-                        Semua
-                    </button>
+        {/* DATA KATEGORI */}
+        {kategoris.map((kategori) => (
+            <button
+                key={kategori.id}
+                type="button"
+                onClick={() => pilihKategori(kategori.id)}
+                className={`rounded-full px-5 py-2 whitespace-nowrap ${
+                    String(kategoriTerpilih) === String(kategori.id)
+                        ? "bg-blue-500 text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+            >
+                {kategori.nama_kategori}
+            </button>
+        ))}
 
-                    {/* DATA KATEGORI */}
-                    {kategoris.map((kategori) => (
-
-                        <button
-                            key={kategori.id}
-                            onClick={() =>
-                                filterKategori(kategori.id)
-                            }
-                            className={`px-5 py-2 rounded-full whitespace-nowrap
-                            ${
-                                String(kategoriAktif) === String(kategori.id)
-                                ? 'bg-blue-500 text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                        >
-                            {kategori.nama_kategori}
-                        </button>
-
-                    ))}
-
-                </div>
-            </div>
+    </div>
+</div>
 
                 {/* TABEL */}
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -393,16 +407,9 @@ const deleteKategori = (id) => {
                                         setSearch(e.target.value)
                                     }
                                     placeholder="Cari nama, kode, barcode..."
-                                    className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                                    className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                                 />
                             </div>
-
-                            <button
-                                type="submit"
-                                className="rounded-lg bg-gray-800 px-4 text-sm font-medium text-white hover:bg-gray-700"
-                            >
-                                Cari
-                            </button>
                         </form>
                     </div>
 
@@ -424,17 +431,14 @@ const deleteKategori = (id) => {
                             </thead>
 
                             <tbody className="divide-y divide-gray-100">
-                                {produks.data?.length > 0 ? (
-                                    produks.data.map((produk, index) => (
+                                {daftarProduk.length > 0 ? (
+                                  daftarProduk.map((produk, index) => (
                                         <tr
                                             key={produk.id}
                                             className="transition hover:bg-gray-50"
                                         >
-                                            <td className="px-5 py-4 text-gray-500">
-                                                {(produks.current_page - 1) *
-                                                    produks.per_page +
-                                                    index +
-                                                    1}
+                                           <td className="px-5 py-4 text-gray-500">
+                                           {index + 1}
                                             </td>
 
                                             <td className="px-5 py-4">
@@ -788,7 +792,7 @@ const deleteKategori = (id) => {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     {processing
                                         ? "Menyimpan..."

@@ -46,7 +46,7 @@ class HandleInertiaRequests extends Middleware
         ],
 
         'pengaturan' => function () {
-            $pengaturan = Pengaturan::first();
+             $pengaturan = Pengaturan::latest()->first();
 
             if (!$pengaturan) {
                 return null;

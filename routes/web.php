@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ManajemenProdukController;
 use App\Http\Controllers\Admin\PengaturanTokoController;
 use App\Http\Controllers\Admin\PembelianController;
+use App\Http\Controllers\Admin\RiwayatPembelianController;
 use Inertia\Inertia;
 
 // AUTH
@@ -43,8 +44,13 @@ Route::post('/pengaturan-toko', [   PengaturanTokoController::class, 'store'  ])
 Route::put('/pengaturan-toko/{id}', [ PengaturanTokoController::class, 'update' ])->name('pengaturan-toko.update');
 Route::delete('/pengaturan-toko/{id}', [  PengaturanTokoController::class, 'destroy' ])->name('pengaturan-toko.destroy');
 
+//pembelian route
 Route::get('/pembelian', [PembelianController::class, 'index'])->name('pembelian.index');
 Route::post('/pembelian', [PembelianController::class, 'store']) ->name('pembelian.store');
+
+//riwayat pembelian route
+Route::get('/riwayat-pembelian', [RiwayatPembelianController::class, 'index'])->name('riwayat-pembelian.index');
+Route::get('/riwayat-pembelian/{id}', [ RiwayatPembelianController::class, 'show' ])->name('riwayat-pembelian.show');
 
 });
 
