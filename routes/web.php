@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ManajemenProdukController;
 use App\Http\Controllers\Admin\PengaturanTokoController;
 use App\Http\Controllers\Admin\PembelianController;
 use App\Http\Controllers\Admin\RiwayatPembelianController;
+use App\Http\Controllers\Admin\ManajemenKasirController;
 use Inertia\Inertia;
 
 // AUTH
@@ -51,6 +52,11 @@ Route::post('/pembelian', [PembelianController::class, 'store']) ->name('pembeli
 //riwayat pembelian route
 Route::get('/riwayat-pembelian', [RiwayatPembelianController::class, 'index'])->name('riwayat-pembelian.index');
 Route::get('/riwayat-pembelian/{id}', [ RiwayatPembelianController::class, 'show' ])->name('riwayat-pembelian.show');
+
+//Manajemen kasir
+Route::get('manajemen-kasir', [ManajemenKasirController::class, 'index'])->name('manajemen-kasir.index');
+Route::post('/manajemen-kasir', [ManajemenKasirController::class, 'store'])->name('manajemen-kasir.store');
+Route::delete('/manajemen-kasir/{id}', [ManajemenKasirController::class, 'destroy'])->name('manajemen-kasir.destroy');
 
 });
 
