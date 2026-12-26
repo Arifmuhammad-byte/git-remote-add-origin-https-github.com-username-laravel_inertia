@@ -8,9 +8,6 @@ class Pengguna extends Authenticatable
 {
     protected $table = 'pengguna';
 
-    const CREATED_AT = 'dibuat_pada';
-    const UPDATED_AT = 'diupdate_pada';
-
     public $timestamps = false;
 
 
@@ -19,6 +16,10 @@ class Pengguna extends Authenticatable
         'email',
         'password',
         'role',
+        'foto',
+        'status',
+        'dibuat_pada',
+        'diupdate_pada',
     ];
 
     protected $hidden = [
